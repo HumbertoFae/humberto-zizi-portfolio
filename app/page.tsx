@@ -326,14 +326,9 @@ const projects: Record<Language, Project[]> = {
 
 function ProjectVisual({ type, title, copy }: { type: Project["visual"]; title: string; copy: Translation }) {
   if (type === "zelcorp") {
-    const pt = copy === translations.pt;
-    return (
-      <div className="project-visual site-visual" role="img" aria-label={pt ? "ZelCorp — gestão de clínicas e parceiros" : "ZelCorp — clinic and partner management"}>
-        <div className="site-nav"><b>ZelCorp</b><span>{pt ? "Portal de parceiros" : "Partner portal"}</span></div>
-        <div className="site-hero-copy"><small>{pt ? "CARTEIRA" : "CLIENTS"}</small><strong>{pt ? "Clínicas" : "Clinics"}</strong><span>{pt ? "Indicação → Assinatura" : "Referral → Subscription"}</span></div>
-        <div className="site-shape" aria-hidden="true"><i /><b /></div>
-      </div>
-    );
+    return <div className="project-visual store-visual" role="img" aria-label={copy === translations.pt ? "Tela de estoque do ZelCorp" : "ZelCorp inventory screen"}>
+      <div className="store-preview-screenshot" style={{ backgroundImage: `url(${publicBasePath}/zelcorp/estoque.webp)`, backgroundColor: "#191f29" }} />
+    </div>;
   }
   if (type === "store") {
     return (
@@ -740,19 +735,48 @@ function DiscountReadmePreview({ language, visibleSections }: { language: Langua
   </article>;
 }
 
+function ZelcorpReadmePreview({ language, visibleSections }: { language: Language; visibleSections: string[] }) {
+  const pt = language === "pt";
+  const screens = [
+    { file: "estoque", title: pt ? "Estoque" : "Inventory", caption: pt ? "A equipe consulta as quantidades disponíveis e identifica os materiais que atingiram o estoque mínimo." : "Staff can check available quantities and spot supplies that have reached the minimum stock level." },
+    { file: "financeiro", title: pt ? "Financeiro" : "Finance", caption: pt ? "O resumo de contas a receber distingue o valor faturado, os pagamentos recebidos e o saldo vencido." : "The receivables summary separates invoiced amounts, payments received and overdue balances." },
+    { file: "relatorios", title: pt ? "Relatórios" : "Reports", caption: pt ? "Os filtros de período e unidade permitem comparar receitas, despesas e valores a receber." : "Date and clinic filters let staff compare income, expenses and outstanding amounts." },
+  ];
+  return <article className="store-readme-preview">
+    <header id="zelcorp-intro" className="store-readme-hero is-visible">
+      <div><h1>ZelCorp</h1>
+        <p>{pt ? "Gestão de clínicas por Humberto Zizi. Veja como a equipe acompanha materiais, recebimentos e resultados nas telas do sistema." : "Clinic management by Humberto Zizi. Explore the screens staff use to track supplies, payments and results."}</p>
+        <div className="store-readme-actions"><a href="https://github.com/HumbertoFae/zelcorp-portfolio" target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" />{pt ? "Estudo de caso" : "Case study"}</a></div>
+      </div>
+    </header>
+    {screens.map(({ file, title, caption }) => {
+      const id = `zelcorp-${file}`;
+      return <section key={id} id={id} aria-label={title} className={`store-readme-browser-showcase store-reveal ${visibleSections.includes(id) ? "is-visible" : ""}`}>
+        <div className="store-readme-browser-bar"><span aria-hidden="true"><i /><i /><i /></span><b>ZelCorp · {title}</b></div>
+        <img src={`${publicBasePath}/zelcorp/${file}.webp`} alt={title + " — ZelCorp"} style={{ display: "block", width: "100%", height: "auto" }} />
+        <footer><span>{title}</span><p>{caption}</p></footer>
+      </section>;
+    })}
+  </article>;
+}
+
 const caseReadmeSectionIds = {
+  zelcorp: ["zelcorp-intro", "zelcorp-estoque", "zelcorp-financeiro", "zelcorp-relatorios"],
   store: ["store-readme-intro", "store-readme-experience", "store-readme-operation", "store-readme-result"],
   discount: ["discount-readme-intro", "discount-readme-experience", "discount-readme-operation", "discount-readme-result"],
 } as const;
 
-function StoreCodeWorkspace({ language, visual }: { language: Language; visual: "store" | "discount" }) {
+function StoreCodeWorkspace({ language, visual }: { language: Language; visual: keyof typeof caseReadmeSectionIds }) {
   const sectionIds = caseReadmeSectionIds[visual];
   const firstSectionId = sectionIds[0];
   const [activeReadmeSection, setActiveReadmeSection] = useState<string>(firstSectionId);
   const [visibleReadmeSections, setVisibleReadmeSections] = useState<string[]>([firstSectionId]);
   const [showProjectActions, setShowProjectActions] = useState(false);
   const storeWorkspaceRef = useRef<HTMLDivElement>(null);
-  const readmeSteps = sectionIds.map((id, index) => [id, language === "pt" ? ["Apresentação", "Experiência", "Inteligência", "Entrega"][index] : ["Presentation", "Experience", "Intelligence", "Delivery"][index]]);
+  const labels = visual === "zelcorp"
+    ? (language === "pt" ? ["Apresentação", "Estoque", "Financeiro", "Relatórios"] : ["Overview", "Inventory", "Finance", "Reports"])
+    : (language === "pt" ? ["Apresentação", "Experiência", "Inteligência", "Entrega"] : ["Presentation", "Experience", "Intelligence", "Delivery"]);
+  const readmeSteps = sectionIds.map((id, index) => [id, labels[index]]);
   const activeReadmeIndex = Math.max(0, readmeSteps.findIndex(([id]) => id === activeReadmeSection));
   const timelineStyle = { "--store-timeline-progress": `${(activeReadmeIndex / (readmeSteps.length - 1)) * 100}%` } as CSSProperties;
 
@@ -804,8 +828,8 @@ function StoreCodeWorkspace({ language, visual }: { language: Language; visual: 
       <div className="store-readme-nav-items">{readmeSteps.map(([id, label], index) => <button className={activeReadmeSection === id ? "is-active" : index < activeReadmeIndex ? "is-passed" : ""} type="button" key={id} aria-label={`${String(index + 1).padStart(2, "0")} — ${label}`} onClick={() => goToReadmeSection(id)}><span className="store-nav-copy"><b>{String(index + 1).padStart(2, "0")}</b><em>{label}</em></span></button>)}</div>
     </aside>
     <main className="store-code-editor">
-      {showProjectActions && <nav className="store-floating-actions" aria-label={language === "pt" ? "Links do projeto" : "Project links"}><a href={`${publicBasePath}/demos/${visual === "store" ? "foto-imas-store" : "menor-desconto"}/index.html`} target="_blank" rel="noreferrer"><MonitorPlay aria-hidden="true" /><span>{language === "pt" ? "ver demonstração" : "view demo"}</span><ArrowUpRight aria-hidden="true" /></a></nav>}
-      <div className="store-code-document is-readme" aria-label="README.md — Markdown">{visual === "store" ? <StoreReadmePreview language={language} visibleSections={visibleReadmeSections} /> : <DiscountReadmePreview language={language} visibleSections={visibleReadmeSections} />}</div>
+      {showProjectActions && visual !== "zelcorp" && <nav className="store-floating-actions" aria-label={language === "pt" ? "Links do projeto" : "Project links"}><a href={`${publicBasePath}/demos/${visual === "store" ? "foto-imas-store" : "menor-desconto"}/index.html`} target="_blank" rel="noreferrer"><MonitorPlay aria-hidden="true" /><span>{language === "pt" ? "ver demonstração" : "view demo"}</span><ArrowUpRight aria-hidden="true" /></a></nav>}
+      <div className="store-code-document is-readme" aria-label="README.md — Markdown">{visual === "zelcorp" ? <ZelcorpReadmePreview language={language} visibleSections={visibleReadmeSections} /> : visual === "store" ? <StoreReadmePreview language={language} visibleSections={visibleReadmeSections} /> : <DiscountReadmePreview language={language} visibleSections={visibleReadmeSections} />}</div>
       <footer className="store-code-status"><span>⑂ main</span><span>README.md</span><span>Markdown</span><span>UTF-8</span></footer>
     </main>
   </div>;
@@ -888,7 +912,7 @@ export default function Home() {
   const studioProject = localizedProjects[studioProjectIndex] ?? localizedProjects[0];
   const isStoreCase = studioProject.visual === "store";
   const isDiscountCase = studioProject.visual === "discount";
-  const isReadmeCase = isStoreCase || isDiscountCase;
+  const isReadmeCase = isStoreCase || isDiscountCase || studioProject.visual === "zelcorp";
   const studioIsInfo = studioMode === "info";
   const studioDifficultyErrors = studioProject.stages.flatMap((stage) => stage.errors ?? []);
   const studioErrors = studioMode === "difficulties" && !isReadmeCase ? studioDifficultyErrors : [];
@@ -1976,13 +2000,7 @@ export default function Home() {
                         <p>{project.description}</p>
                         <ul className="tech-list" aria-label={`${t.technologies} ${project.title}`}>{project.stack.map((technology) => <li key={technology}>{technology}</li>)}</ul>
                         <details><summary><span className="project-inspect-label"><Info aria-hidden="true" />{t.inspectProject}</span><ChevronDown aria-hidden="true" /></summary><p>{project.detail}</p></details>
-                        {project.visual === "zelcorp" ? (
-                          <a className="open-studio-button" href="https://github.com/HumbertoFae/zelcorp-portfolio" target="_blank" rel="noreferrer">
-                            <Info aria-hidden="true" /><span>{language === "pt" ? "Ver estudo de caso" : "Read case study"}</span><ArrowUpRight aria-hidden="true" />
-                          </a>
-                        ) : (
-                          <button className="open-studio-button" type="button" onClick={(event) => openProjectStudio(index, event.currentTarget)}><CodeXml aria-hidden="true" /><span>{t.openStudio}</span><ArrowUpRight aria-hidden="true" /></button>
-                        )}
+                        <button className="open-studio-button" type="button" onClick={(event) => openProjectStudio(index, event.currentTarget)}><CodeXml aria-hidden="true" /><span>{t.openStudio}</span><ArrowUpRight aria-hidden="true" /></button>
                       </div>
                     </article>
                   </li>
@@ -2080,7 +2098,7 @@ export default function Home() {
 
                   <article className="studio-editor-pane">
                     {isReadmeCase ? (
-                      <StoreCodeWorkspace key={studioProject.visual} language={language} visual={isStoreCase ? "store" : "discount"} />
+                      <StoreCodeWorkspace key={studioProject.visual} language={language} visual={isStoreCase ? "store" : isDiscountCase ? "discount" : "zelcorp"} />
                     ) : studioIsInfo ? (
                       <div className="studio-project-info">
                         <header><span>{isStoreCase ? "06" : "04"} / PROJECT-INFO.MD</span><h2>{studioProject.title}</h2><p>{language === "pt" ? "Ficha técnica, tecnologias e acesso ao projeto em funcionamento." : "Technical details, technologies, and access to the working project."}</p></header>
