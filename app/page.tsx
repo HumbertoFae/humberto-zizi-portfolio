@@ -735,31 +735,58 @@ function DiscountReadmePreview({ language, visibleSections }: { language: Langua
   </article>;
 }
 
-function ZelcorpReadmePreview({ language, visibleSections }: { language: Language; visibleSections: string[] }) {
+function ZelcorpReadmePreview({ language }: { language: Language }) {
   const pt = language === "pt";
   const screens = [
-    { file: "estoque", title: pt ? "Estoque" : "Inventory", caption: pt ? "A equipe consulta as quantidades disponíveis e identifica os materiais que atingiram o estoque mínimo." : "Staff can check available quantities and spot supplies that have reached the minimum stock level." },
-    { file: "financeiro", title: pt ? "Financeiro" : "Finance", caption: pt ? "O resumo de contas a receber distingue o valor faturado, os pagamentos recebidos e o saldo vencido." : "The receivables summary separates invoiced amounts, payments received and overdue balances." },
-    { file: "relatorios", title: pt ? "Relatórios" : "Reports", caption: pt ? "Os filtros de período e unidade permitem comparar receitas, despesas e valores a receber." : "Date and clinic filters let staff compare income, expenses and outstanding amounts." },
+    {
+      file: "estoque", title: pt ? "Estoque" : "Inventory",
+      points: pt
+        ? ["Consulte o saldo de cada material e a quantidade mínima definida.", "Identifique o que precisa de reposição antes da próxima compra."]
+        : ["Check each supply’s available quantity and minimum stock level.", "See what needs restocking before placing the next order."],
+    },
+    {
+      file: "financeiro", title: pt ? "Financeiro" : "Finance",
+      points: pt
+        ? ["Confira quanto a clínica faturou e quanto já recebeu.", "Veja o saldo em aberto e a parcela desse valor que já venceu."]
+        : ["Compare the amount invoiced with payments received.", "See the outstanding balance and how much of it is overdue."],
+    },
+    {
+      file: "relatorios", title: pt ? "Relatórios" : "Reports",
+      points: pt
+        ? ["Escolha a unidade e o período que deseja analisar.", "Compare receitas e despesas no gráfico e confira o valor a receber."]
+        : ["Choose the clinic location and date range to review.", "Compare income and expenses in the chart and check outstanding receivables."],
+    },
   ];
-  return <article className="store-readme-preview">
-    <header id="zelcorp-intro" className="store-readme-hero is-visible">
-      <div><h1>ZelCorp</h1>
-        <p>{pt
-          ? "Criei o ZelCorp para reunir a rotina de uma clínica em um só lugar. A equipe organiza a agenda, identifica materiais que precisam de reposição e acompanha os valores recebidos e em aberto. Nos relatórios, pode comparar os resultados por período e por unidade."
-          : "I built ZelCorp to bring a clinic’s daily work into one place. Staff can manage appointments, spot supplies that need restocking and track paid and outstanding balances. Reports let them compare results across dates and clinic locations."}</p>
-        <p style={{ marginTop: "1em" }}>{pt
-          ? "Sou Humberto Zizi e desenvolvi o ZelCorp com a colaboração do Codex."
-          : "I’m Humberto Zizi, and I developed ZelCorp with help from Codex."}</p>
-        <div className="store-readme-actions"><a href="https://github.com/HumbertoFae/zelcorp-portfolio" target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" />{pt ? "Estudo de caso" : "Case study"}</a></div>
-      </div>
+  return <article className="store-readme-preview zelcorp-case">
+    <style>{`
+      .zelcorp-case { container-type: inline-size; }
+      .zelcorp-intro, .zelcorp-topic { padding: clamp(20px, 4%, 42px); }
+      .zelcorp-intro h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin: 0 0 .25em; }
+      .zelcorp-case p, .zelcorp-case ul { font-size: .95rem; line-height: 1.6; }
+      .zelcorp-intro p { margin: .4em 0; }
+      .zelcorp-topic { display: grid; align-items: center; gap: 20px; border-top: 1px solid var(--line); }
+      .zelcorp-topic h2 { font-size: 1.45rem; margin: 0; }
+      .zelcorp-topic ul { list-style: disc outside; padding-left: 1.2em; margin: .65em 0 0; }
+      .zelcorp-topic li + li { margin-top: .55em; }
+      .zelcorp-topic img { display: block; width: 100%; height: auto; border-radius: 6px; }
+      @container (min-width: 620px) { .zelcorp-topic { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+    `}</style>
+    <header id="zelcorp-intro" className="zelcorp-intro">
+      <h1>ZelCorp</h1>
+      <p>{pt ? "Gestão de clínicas, da agenda aos resultados de cada unidade." : "Clinic management, from scheduling to each location’s financial results."}</p>
+      <p>{pt ? "Desenvolvido por Humberto Zizi com a colaboração do Codex." : "Developed by Humberto Zizi with help from Codex."}</p>
+      <div className="store-readme-actions"><a href="https://github.com/HumbertoFae/zelcorp-portfolio" target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" />{pt ? "Estudo de caso" : "Case study"}</a></div>
     </header>
-    {screens.map(({ file, title, caption }) => {
+    {screens.map(({ file, title, points }) => {
       const id = `zelcorp-${file}`;
-      return <section key={id} id={id} aria-label={title} className={`store-readme-browser-showcase store-reveal ${visibleSections.includes(id) ? "is-visible" : ""}`}>
-        <div className="store-readme-browser-bar"><span aria-hidden="true"><i /><i /><i /></span><b>ZelCorp · {title}</b></div>
-        <img src={`${publicBasePath}/zelcorp/${file}.webp`} alt={title + " — ZelCorp"} style={{ display: "block", width: "100%", height: "auto" }} />
-        <footer><span>{title}</span><p>{caption}</p></footer>
+      const image = `${publicBasePath}/zelcorp/${file}.webp`;
+      return <section key={id} id={id} aria-labelledby={`${id}-title`} className="zelcorp-topic">
+        <div><h2 id={`${id}-title`}>{title}</h2>
+          <ul>{points.map(point => <li key={point}>{point}</li>)}</ul>
+        </div>
+        <a href={image} target="_blank" rel="noreferrer" aria-label={pt ? `Ampliar captura de ${title}` : `Enlarge ${title} screenshot`}>
+          <img src={image} alt={`${title} — ZelCorp`} />
+        </a>
       </section>;
     })}
   </article>;
@@ -834,7 +861,7 @@ function StoreCodeWorkspace({ language, visual }: { language: Language; visual: 
     </aside>
     <main className="store-code-editor">
       {showProjectActions && visual !== "zelcorp" && <nav className="store-floating-actions" aria-label={language === "pt" ? "Links do projeto" : "Project links"}><a href={`${publicBasePath}/demos/${visual === "store" ? "foto-imas-store" : "menor-desconto"}/index.html`} target="_blank" rel="noreferrer"><MonitorPlay aria-hidden="true" /><span>{language === "pt" ? "ver demonstração" : "view demo"}</span><ArrowUpRight aria-hidden="true" /></a></nav>}
-      <div className="store-code-document is-readme" aria-label="README.md — Markdown">{visual === "zelcorp" ? <ZelcorpReadmePreview language={language} visibleSections={visibleReadmeSections} /> : visual === "store" ? <StoreReadmePreview language={language} visibleSections={visibleReadmeSections} /> : <DiscountReadmePreview language={language} visibleSections={visibleReadmeSections} />}</div>
+      <div className="store-code-document is-readme" aria-label="README.md — Markdown">{visual === "zelcorp" ? <ZelcorpReadmePreview language={language} /> : visual === "store" ? <StoreReadmePreview language={language} visibleSections={visibleReadmeSections} /> : <DiscountReadmePreview language={language} visibleSections={visibleReadmeSections} />}</div>
       <footer className="store-code-status"><span>⑂ main</span><span>README.md</span><span>Markdown</span><span>UTF-8</span></footer>
     </main>
   </div>;
