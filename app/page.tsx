@@ -516,10 +516,10 @@ function StoreWireframeTrace({ removedTiles, variant = "store" }: { removedTiles
   </svg>;
 }
 
-function DiscountPuzzleMosaic() {
+function DiscountPuzzleMosaic({ image }: { image?: string } = {}) {
   const removedPuzzleTiles = new Set<number>();
   return <div className="store-readme-mosaic discount-readme-mosaic" aria-hidden="true">
-    <svg className="discount-wireframe-defs"><defs><g id="discount-wireframe-base"><WireframeVectors vectors={discountWireframeVectors} /></g></defs></svg>
+    {!image && <svg className="discount-wireframe-defs"><defs><g id="discount-wireframe-base"><WireframeVectors vectors={discountWireframeVectors} /></g></defs></svg>}
     {Array.from({ length: 40 }, (_, index) => {
     const column = index % 8;
     const row = Math.floor(index / 8);
@@ -536,13 +536,14 @@ function DiscountPuzzleMosaic() {
       "--puzzle-near-x": `${wrongColumn * 7}px`,
       "--puzzle-near-y": `${wrongRow * 7}px`,
       "--puzzle-rotate": `${(((index * 13) % 9) - 4) * 7}deg`,
+      ...(image ? { backgroundImage: `url(${image})`, backgroundSize: "800% 500%", backgroundPosition: `${column * 100 / 7}% ${row * 25}%` } : {}),
       "--piece-column": column,
       "--piece-row": row,
     } as CSSProperties;
     return <i key={index} data-row={row} data-column={column} style={tileStyle}>
-      <svg className="discount-wireframe-piece" viewBox="0 0 448 280"><use href="#discount-wireframe-base" /></svg>
+      {!image && <svg className="discount-wireframe-piece" viewBox="0 0 448 280"><use href="#discount-wireframe-base" /></svg>}
     </i>;
-  })}<StoreWireframeTrace removedTiles={removedPuzzleTiles} variant="discount" /></div>;
+  })}{!image && <StoreWireframeTrace removedTiles={removedPuzzleTiles} variant="discount" />}</div>;
 }
 
 function StoreReadmePreview({ language, visibleSections }: { language: Language; visibleSections: string[] }) {
@@ -735,65 +736,60 @@ function DiscountReadmePreview({ language, visibleSections }: { language: Langua
   </article>;
 }
 
-function ZelcorpReadmePreview({ language }: { language: Language }) {
+function ZelcorpReadmePreview({ language, visibleSections }: { language: Language; visibleSections: string[] }) {
   const pt = language === "pt";
-  const screens = [
-    {
-      file: "estoque", title: pt ? "Estoque" : "Inventory",
-      points: pt
-        ? ["Consulte o saldo de cada material e a quantidade mínima definida.", "Identifique o que precisa de reposição antes da próxima compra."]
-        : ["Check each supply’s available quantity and minimum stock level.", "See what needs restocking before placing the next order."],
-    },
-    {
-      file: "financeiro", title: pt ? "Financeiro" : "Finance",
-      points: pt
-        ? ["Confira quanto a clínica faturou e quanto já recebeu.", "Veja o saldo em aberto e a parcela desse valor que já venceu."]
-        : ["Compare the amount invoiced with payments received.", "See the outstanding balance and how much of it is overdue."],
-    },
-    {
-      file: "relatorios", title: pt ? "Relatórios" : "Reports",
-      points: pt
-        ? ["Escolha a unidade e o período que deseja analisar.", "Compare receitas e despesas no gráfico e confira o valor a receber."]
-        : ["Choose the clinic location and date range to review.", "Compare income and expenses in the chart and check outstanding receivables."],
-    },
-  ];
-  return <article className="store-readme-preview zelcorp-case">
-    <style>{`
-      .zelcorp-case { container-type: inline-size; }
-      .zelcorp-intro, .zelcorp-topic { padding: clamp(20px, 4%, 42px); }
-      .zelcorp-intro h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin: 0 0 .25em; }
-      .zelcorp-case p, .zelcorp-case ul { font-size: .95rem; line-height: 1.6; }
-      .zelcorp-intro p { margin: .4em 0; }
-      .zelcorp-topic { display: grid; align-items: center; gap: 20px; border-top: 1px solid var(--line); }
-      .zelcorp-topic h2 { font-size: 1.45rem; margin: 0; }
-      .zelcorp-topic ul { list-style: disc outside; padding-left: 1.2em; margin: .65em 0 0; }
-      .zelcorp-topic li + li { margin-top: .55em; }
-      .zelcorp-topic img { display: block; width: 100%; height: auto; border-radius: 6px; }
-      @container (min-width: 620px) { .zelcorp-topic { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
-    `}</style>
-    <header id="zelcorp-intro" className="zelcorp-intro">
-      <h1>ZelCorp</h1>
-      <p>{pt ? "Gestão de clínicas, da agenda aos resultados de cada unidade." : "Clinic management, from scheduling to each location’s financial results."}</p>
-      <p>{pt ? "Desenvolvido por Humberto Zizi com a colaboração do Codex." : "Developed by Humberto Zizi with help from Codex."}</p>
-      <div className="store-readme-actions"><a href="https://github.com/HumbertoFae/zelcorp-portfolio" target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" />{pt ? "Estudo de caso" : "Case study"}</a></div>
+  const labels = pt ? ["Apresentação", "Experiência", "Inteligência", "Entrega"] : ["Presentation", "Experience", "Intelligence", "Delivery"];
+  const reveal = (id: string, classes: string) => `store-reveal ${visibleSections.includes(id) ? "is-visible" : ""} ${classes}`;
+  const image = (file: string) => `${publicBasePath}/zelcorp/${file}.webp`;
+  const repository = "https://github.com/HumbertoFae/zelcorp-portfolio";
+  const journey = pt
+    ? [["Consultar", "Confira o saldo de cada material."], ["Conferir", "Compare o saldo com a quantidade mínima."], ["Repor", "Identifique quais itens precisam entrar na próxima compra."]]
+    : [["Check", "Review available supplies."], ["Compare", "Compare each quantity with its minimum stock level."], ["Restock", "Identify items to include in the next order."]];
+  const figure = (file: string, title: string, caption: string) => (
+    <figure className="store-dashboard-image-card">
+      <header><span><i /><i /><i /></span><b>ZelCorp · {title}</b><em>↗</em></header>
+      <a href={image(file)} target="_blank" rel="noreferrer"><img src={image(file)} alt={title + " — ZelCorp"} style={{ display: "block", width: "100%", height: "auto" }} /></a>
+      <figcaption><span>{title}</span><p>{caption}</p><a href={image(file)} target="_blank" rel="noreferrer"><LayoutDashboard aria-hidden="true" /><b>{pt ? "ampliar tela" : "enlarge screen"}</b><ArrowUpRight aria-hidden="true" /></a></figcaption>
+    </figure>
+  );
+  return <article className="store-readme-preview">
+    <header id="zelcorp-intro" className={reveal("zelcorp-intro", "store-readme-hero discount-readme-hero")}>
+      <div><span className="store-readme-kicker">README.md · PRODUCT CASE</span><h1>Zel<em>Corp</em></h1>
+        <p className="store-readme-hero-copy">{pt ? "Uma plataforma para organizar a agenda, os materiais e as contas da clínica e acompanhar os resultados de cada unidade." : "A platform for managing appointments, supplies and receivables and reviewing results across clinic locations."}</p>
+        <div className="store-readme-actions"><a href={repository} target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" />{pt ? "ver estudo de caso" : "view case study"}<ArrowUpRight aria-hidden="true" /></a></div></div>
+      <DiscountPuzzleMosaic image={image("estoque")} />
     </header>
-    {screens.map(({ file, title, points }) => {
-      const id = `zelcorp-${file}`;
-      const image = `${publicBasePath}/zelcorp/${file}.webp`;
-      return <section key={id} id={id} aria-labelledby={`${id}-title`} className="zelcorp-topic">
-        <div><h2 id={`${id}-title`}>{title}</h2>
-          <ul>{points.map(point => <li key={point}>{point}</li>)}</ul>
-        </div>
-        <a href={image} target="_blank" rel="noreferrer" aria-label={pt ? `Ampliar captura de ${title}` : `Enlarge ${title} screenshot`}>
-          <img src={image} alt={`${title} — ZelCorp`} />
-        </a>
-      </section>;
-    })}
+    <section className={reveal("zelcorp-intro", "store-readme-browser-showcase store-reveal-delayed")}>
+      <div className="store-readme-browser-bar"><span><i /><i /><i /></span><b>ZelCorp</b><em>↗</em></div>
+      <a href={image("estoque")} target="_blank" rel="noreferrer"><img src={image("estoque")} alt={pt ? "Estoque de materiais da clínica" : "Clinic inventory"} style={{ display: "block", width: "100%", height: "auto" }} /></a>
+      <footer><span>{pt ? "ESTOQUE" : "INVENTORY"}</span><p>{pt ? "A equipe vê o saldo, o mínimo e a situação de cada material na mesma tela." : "Staff can see each item’s balance, minimum level and status in one view."}</p></footer>
+    </section>
+    <section className={reveal("zelcorp-intro", "store-readme-summary store-reveal-delayed-more")}>
+      <div><small>{pt ? "PRODUTO" : "PRODUCT"}</small><strong>{pt ? "Gestão de clínicas" : "Clinic management"}</strong></div>
+      <div><small>STACK</small><strong>Next.js · PostgreSQL</strong></div>
+      <div><small>{pt ? "AUTOR" : "AUTHOR"}</small><strong>Humberto Zizi</strong></div>
+      <div><small>STATUS</small><strong>{pt ? "Em evolução" : "In development"}</strong></div>
+    </section>
+    <section id="zelcorp-experience" className={reveal("zelcorp-experience", "store-readme-section store-readme-experience")}>
+      <header><span>02</span><div><small>{labels[1]}</small><h2>{pt ? "Do estoque à próxima compra" : "From inventory to the next order"}</h2></div></header>
+      <div className="store-experience-group"><div className="store-readme-journey">{journey.map(([title, text], index) => <div key={title}><b>0{index + 1}</b><strong>{title}</strong><p>{text}</p></div>)}</div></div>
+    </section>
+    <section id="zelcorp-operation" className={reveal("zelcorp-operation", "store-readme-section store-readme-operation")}>
+      <div><small>03 · {labels[2]}</small><h2>{pt ? "O que entrou e o que falta receber" : "Payments received and balances due"}</h2>
+        <p>{pt ? "O painel financeiro separa o valor faturado do dinheiro recebido e destaca as parcelas vencidas." : "The finance dashboard separates billed amounts from payments received and highlights overdue balances."}</p></div>
+      {figure("financeiro", pt ? "Financeiro" : "Finance", pt ? "Resumo das contas a receber da clínica." : "An overview of the clinic’s receivables.")}
+    </section>
+    <section id="zelcorp-result" className={reveal("zelcorp-result", "store-readme-section store-readme-delivery")}>
+      <header><span>04</span><div><small>{labels[3]}</small><h2>{pt ? "Resultados por período e unidade" : "Results by date and clinic"}</h2></div></header>
+      {figure("relatorios", pt ? "Relatórios" : "Reports", pt ? "Os filtros de data e unidade permitem comparar receitas, despesas e valores a receber." : "Date and location filters let staff compare income, expenses and receivables.")}
+      <div className="store-readme-stack-list"><b>Next.js</b><b>TypeScript</b><b>PostgreSQL</b></div>
+      <footer className="store-readme-footer"><span><CircleCheckBig aria-hidden="true" /></span><div><small>{pt ? "DESENVOLVIMENTO" : "DEVELOPMENT"}</small><strong>{pt ? "Desenvolvido por Humberto Zizi com a colaboração do Codex." : "Developed by Humberto Zizi with help from Codex."}</strong></div><a href={repository} target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" />{pt ? "ver no GitHub" : "view on GitHub"}</a></footer>
+    </section>
   </article>;
 }
 
 const caseReadmeSectionIds = {
-  zelcorp: ["zelcorp-intro", "zelcorp-estoque", "zelcorp-financeiro", "zelcorp-relatorios"],
+  zelcorp: ["zelcorp-intro", "zelcorp-experience", "zelcorp-operation", "zelcorp-result"],
   store: ["store-readme-intro", "store-readme-experience", "store-readme-operation", "store-readme-result"],
   discount: ["discount-readme-intro", "discount-readme-experience", "discount-readme-operation", "discount-readme-result"],
 } as const;
@@ -805,9 +801,7 @@ function StoreCodeWorkspace({ language, visual }: { language: Language; visual: 
   const [visibleReadmeSections, setVisibleReadmeSections] = useState<string[]>([firstSectionId]);
   const [showProjectActions, setShowProjectActions] = useState(false);
   const storeWorkspaceRef = useRef<HTMLDivElement>(null);
-  const labels = visual === "zelcorp"
-    ? (language === "pt" ? ["Apresentação", "Estoque", "Financeiro", "Relatórios"] : ["Overview", "Inventory", "Finance", "Reports"])
-    : (language === "pt" ? ["Apresentação", "Experiência", "Inteligência", "Entrega"] : ["Presentation", "Experience", "Intelligence", "Delivery"]);
+  const labels = language === "pt" ? ["Apresentação", "Experiência", "Inteligência", "Entrega"] : ["Presentation", "Experience", "Intelligence", "Delivery"];
   const readmeSteps = sectionIds.map((id, index) => [id, labels[index]]);
   const activeReadmeIndex = Math.max(0, readmeSteps.findIndex(([id]) => id === activeReadmeSection));
   const timelineStyle = { "--store-timeline-progress": `${(activeReadmeIndex / (readmeSteps.length - 1)) * 100}%` } as CSSProperties;
@@ -861,7 +855,7 @@ function StoreCodeWorkspace({ language, visual }: { language: Language; visual: 
     </aside>
     <main className="store-code-editor">
       {showProjectActions && visual !== "zelcorp" && <nav className="store-floating-actions" aria-label={language === "pt" ? "Links do projeto" : "Project links"}><a href={`${publicBasePath}/demos/${visual === "store" ? "foto-imas-store" : "menor-desconto"}/index.html`} target="_blank" rel="noreferrer"><MonitorPlay aria-hidden="true" /><span>{language === "pt" ? "ver demonstração" : "view demo"}</span><ArrowUpRight aria-hidden="true" /></a></nav>}
-      <div className="store-code-document is-readme" aria-label="README.md — Markdown">{visual === "zelcorp" ? <ZelcorpReadmePreview language={language} /> : visual === "store" ? <StoreReadmePreview language={language} visibleSections={visibleReadmeSections} /> : <DiscountReadmePreview language={language} visibleSections={visibleReadmeSections} />}</div>
+      <div className="store-code-document is-readme" aria-label="README.md — Markdown">{visual === "zelcorp" ? <ZelcorpReadmePreview language={language} visibleSections={visibleReadmeSections} /> : visual === "store" ? <StoreReadmePreview language={language} visibleSections={visibleReadmeSections} /> : <DiscountReadmePreview language={language} visibleSections={visibleReadmeSections} />}</div>
       <footer className="store-code-status"><span>⑂ main</span><span>README.md</span><span>Markdown</span><span>UTF-8</span></footer>
     </main>
   </div>;
