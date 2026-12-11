@@ -745,7 +745,12 @@ function ZelcorpReadmePreview({ language, visibleSections }: { language: Languag
   return <article className="store-readme-preview">
     <header id="zelcorp-intro" className="store-readme-hero is-visible">
       <div><h1>ZelCorp</h1>
-        <p>{pt ? "Gestão de clínicas por Humberto Zizi. Veja como a equipe acompanha materiais, recebimentos e resultados nas telas do sistema." : "Clinic management by Humberto Zizi. Explore the screens staff use to track supplies, payments and results."}</p>
+        <p>{pt
+          ? "Criei o ZelCorp para reunir a rotina de uma clínica em um só lugar. A equipe organiza a agenda, identifica materiais que precisam de reposição e acompanha os valores recebidos e em aberto. Nos relatórios, pode comparar os resultados por período e por unidade."
+          : "I built ZelCorp to bring a clinic’s daily work into one place. Staff can manage appointments, spot supplies that need restocking and track paid and outstanding balances. Reports let them compare results across dates and clinic locations."}</p>
+        <p style={{ marginTop: "1em" }}>{pt
+          ? "Sou Humberto Zizi e desenvolvi o ZelCorp com a colaboração do Codex."
+          : "I’m Humberto Zizi, and I developed ZelCorp with help from Codex."}</p>
         <div className="store-readme-actions"><a href="https://github.com/HumbertoFae/zelcorp-portfolio" target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" />{pt ? "Estudo de caso" : "Case study"}</a></div>
       </div>
     </header>
