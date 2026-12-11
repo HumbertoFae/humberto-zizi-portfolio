@@ -19,7 +19,7 @@ type Project = {
   detail: string;
   stack: string[];
   status: "done" | "building" | "experiment";
-  visual: "store" | "discount" | "extension" | "site";
+  visual: "store" | "discount" | "extension" | "site" | "zelcorp";
   stages: {
     title: string;
     description: string;
@@ -225,9 +225,21 @@ const navItems = [
 const projectFacts: Record<Project["visual"], { primaryLanguage: string; category: string; runtime: string; liveUrl?: string }> = {
   store: { primaryLanguage: "TypeScript", category: "E-commerce", runtime: "React + Vite", liveUrl: "https://fotoimasstore.com.br/" },
   discount: { primaryLanguage: "TypeScript", category: "Comparador de preços", runtime: "React + Vite + Node.js", liveUrl: "https://menordesconto.com.br/" },
+  zelcorp: { primaryLanguage: "TypeScript", category: "SaaS", runtime: "Next.js" },
   extension: { primaryLanguage: "JavaScript", category: "Browser extension", runtime: "Chrome MV3" },
   site: { primaryLanguage: "JavaScript", category: "Website", runtime: "HTML + CSS" },
 };
+
+const zelcorpProject = {
+  hash: "zelcorp",
+  year: "2026",
+  branch: "zelcorp",
+  title: "ZelCorp",
+  status: "building",
+  visual: "zelcorp",
+  stack: ["Next.js", "TypeScript", "PostgreSQL"],
+  stages: [],
+} satisfies Omit<Project, "description" | "detail">;
 
 const projects: Record<Language, Project[]> = {
   pt: [
@@ -271,6 +283,11 @@ const projects: Record<Language, Project[]> = {
       { title: "Versão final", description: "Aplicação fiel ao projeto desenvolvido, com home, catálogo, busca, produto, comparação de lojas, favoritos, alertas, cupons, guias e painel. A versão de portfólio usa o visual e a navegação reais, mas bloqueia integrações externas e opera somente com conteúdo ilustrativo.", deliverable: "menordesconto completo e seguro, por Humberto Zizi", code: "const release = await build({\n  routes: [\"catalog\", \"product\", \"alerts\", \"guides\", \"admin\"],\n  originalInterface: true,\n  externalIntegrations: false,\n  errors: 0,\n});", errors: [] },
     ],
   },
+    {
+      ...zelcorpProject,
+      description: "Plataforma de gestão de clínicas. A equipe acompanha assinaturas e indicações, enquanto cada parceiro organiza sua carteira e os próximos contatos.",
+      detail: "O estudo de caso acompanha uma clínica desde a indicação até o registro do repasse e mostra como os links de indicação continuam válidos quando um cupom muda de nome.",
+    },
   ],
   en: [
     {
@@ -299,10 +316,25 @@ const projects: Record<Language, Project[]> = {
         { title: "Final version", description: "A faithful version of the developed project with home, catalog, search, product comparison, favorites, alerts, coupons, guides, and dashboard. The portfolio build preserves the real interface and navigation while blocking external integrations.", deliverable: "Complete safe menordesconto experience by Humberto Zizi", code: "const release = await build({\n  routes: [\"catalog\", \"product\", \"alerts\", \"guides\", \"admin\"],\n  originalInterface: true,\n  externalIntegrations: false,\n  errors: 0,\n});", errors: [] },
       ],
     },
+    {
+      ...zelcorpProject,
+      description: "A clinic management platform. Staff track subscriptions and referrals, while each partner manages their own clients and follow-ups.",
+      detail: "The case study follows a clinic from referral to payout recording and explains how referral links keep working when a coupon is renamed.",
+    },
   ],
 };
 
 function ProjectVisual({ type, title, copy }: { type: Project["visual"]; title: string; copy: Translation }) {
+  if (type === "zelcorp") {
+    const pt = copy === translations.pt;
+    return (
+      <div className="project-visual site-visual" role="img" aria-label={pt ? "ZelCorp — gestão de clínicas e parceiros" : "ZelCorp — clinic and partner management"}>
+        <div className="site-nav"><b>ZelCorp</b><span>{pt ? "Portal de parceiros" : "Partner portal"}</span></div>
+        <div className="site-hero-copy"><small>{pt ? "CARTEIRA" : "CLIENTS"}</small><strong>{pt ? "Clínicas" : "Clinics"}</strong><span>{pt ? "Indicação → Assinatura" : "Referral → Subscription"}</span></div>
+        <div className="site-shape" aria-hidden="true"><i /><b /></div>
+      </div>
+    );
+  }
   if (type === "store") {
     return (
       <div className="project-visual store-visual" role="img" aria-label={`${copy.projectPreview} ${title}`}>
@@ -850,7 +882,7 @@ export default function Home() {
   const studioTriggerRef = useRef<HTMLElement | null>(null);
   const readmeCloseInProgressRef = useRef(false);
   const t = translations[language];
-  const localizedProjects = projects[language].filter((project) => project.visual === "store" || project.visual === "discount");
+  const localizedProjects = projects[language];
   const asciiRenderComplete = revealedAsciiLines >= portraitLineCount;
   const asciiRevealPercent = (revealedAsciiLines / portraitLineCount) * 100;
   const studioProject = localizedProjects[studioProjectIndex] ?? localizedProjects[0];
@@ -1944,7 +1976,13 @@ export default function Home() {
                         <p>{project.description}</p>
                         <ul className="tech-list" aria-label={`${t.technologies} ${project.title}`}>{project.stack.map((technology) => <li key={technology}>{technology}</li>)}</ul>
                         <details><summary><span className="project-inspect-label"><Info aria-hidden="true" />{t.inspectProject}</span><ChevronDown aria-hidden="true" /></summary><p>{project.detail}</p></details>
-                        <button className="open-studio-button" type="button" onClick={(event) => openProjectStudio(index, event.currentTarget)}><CodeXml aria-hidden="true" /><span>{t.openStudio}</span><ArrowUpRight aria-hidden="true" /></button>
+                        {project.visual === "zelcorp" ? (
+                          <a className="open-studio-button" href="https://github.com/HumbertoFae/zelcorp-portfolio" target="_blank" rel="noreferrer">
+                            <Info aria-hidden="true" /><span>{language === "pt" ? "Ver estudo de caso" : "Read case study"}</span><ArrowUpRight aria-hidden="true" />
+                          </a>
+                        ) : (
+                          <button className="open-studio-button" type="button" onClick={(event) => openProjectStudio(index, event.currentTarget)}><CodeXml aria-hidden="true" /><span>{t.openStudio}</span><ArrowUpRight aria-hidden="true" /></button>
+                        )}
                       </div>
                     </article>
                   </li>
