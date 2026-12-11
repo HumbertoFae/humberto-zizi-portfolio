@@ -470,6 +470,18 @@ const discountWireframeVectors: WireframeVector[] = [
   { kind: "rect", x: 338, y: 244, width: 99, height: 36, rx: 7 },
 ];
 
+const zelcorpWireframeVectors: WireframeVector[] = [
+  { kind: "rect", x: 1, y: 2, width: 446, height: 275, rx: 4 },
+  { kind: "path", d: "M27 2V277M27 25H447M27 57H447M27 85H447" },
+  { kind: "rect", x: 38, y: 8, width: 132, height: 11, rx: 4 },
+  { kind: "path", d: "M38 42H80M37 71H91M105 71H150M163 71H213M228 71H301" },
+  ...[38, 174, 310].map(x => ({ kind: "rect" as const, x, y: 95, width: 126, height: 32, rx: 4 })),
+  { kind: "path", d: "M48 106H61M48 116H100M184 106H197M184 116H235M320 106H333M320 116H372" },
+  { kind: "rect", x: 38, y: 137, width: 398, height: 15, rx: 3 },
+  ...[166, 189, 212, 235, 258].map(y => ({ kind: "path" as const, d: `M38 ${y}H436m-386 9h54m67 0h15m42 0h15m58 0h35m45 0h29` })),
+  ...[37, 61, 85, 109, 133, 157, 181, 205, 229].map(y => ({ kind: "rect" as const, x: 9, y, width: 8, height: 8, rx: 2 })),
+];
+
 function WireframeVectors({ vectors }: { vectors: WireframeVector[] }) {
   return vectors.map((vector, index) => vector.kind === "rect"
     ? <rect key={index} pathLength="1" x={vector.x} y={vector.y} width={vector.width} height={vector.height} rx={vector.rx} />
@@ -516,10 +528,11 @@ function StoreWireframeTrace({ removedTiles, variant = "store" }: { removedTiles
   </svg>;
 }
 
-function DiscountPuzzleMosaic({ image }: { image?: string } = {}) {
+function DiscountPuzzleMosaic({ variant = "discount" }: { variant?: "discount" | "zelcorp" } = {}) {
+  const vectors = variant === "zelcorp" ? zelcorpWireframeVectors : discountWireframeVectors;
   const removedPuzzleTiles = new Set<number>();
   return <div className="store-readme-mosaic discount-readme-mosaic" aria-hidden="true">
-    {!image && <svg className="discount-wireframe-defs"><defs><g id="discount-wireframe-base"><WireframeVectors vectors={discountWireframeVectors} /></g></defs></svg>}
+    <svg className="discount-wireframe-defs"><defs><g id={`${variant}-wireframe-base`}><WireframeVectors vectors={vectors} /></g></defs></svg>
     {Array.from({ length: 40 }, (_, index) => {
     const column = index % 8;
     const row = Math.floor(index / 8);
@@ -536,14 +549,13 @@ function DiscountPuzzleMosaic({ image }: { image?: string } = {}) {
       "--puzzle-near-x": `${wrongColumn * 7}px`,
       "--puzzle-near-y": `${wrongRow * 7}px`,
       "--puzzle-rotate": `${(((index * 13) % 9) - 4) * 7}deg`,
-      ...(image ? { backgroundImage: `url(${image})`, backgroundSize: "800% 500%", backgroundPosition: `${column * 100 / 7}% ${row * 25}%` } : {}),
       "--piece-column": column,
       "--piece-row": row,
     } as CSSProperties;
     return <i key={index} data-row={row} data-column={column} style={tileStyle}>
-      {!image && <svg className="discount-wireframe-piece" viewBox="0 0 448 280"><use href="#discount-wireframe-base" /></svg>}
+      <svg className="discount-wireframe-piece" viewBox="0 0 448 280"><use href={`#${variant}-wireframe-base`} /></svg>
     </i>;
-  })}{!image && <StoreWireframeTrace removedTiles={removedPuzzleTiles} variant="discount" />}</div>;
+  })}{variant === "discount" && <StoreWireframeTrace removedTiles={removedPuzzleTiles} variant="discount" />}</div>;
 }
 
 function StoreReadmePreview({ language, visibleSections }: { language: Language; visibleSections: string[] }) {
@@ -757,7 +769,7 @@ function ZelcorpReadmePreview({ language, visibleSections }: { language: Languag
       <div><span className="store-readme-kicker">README.md · PRODUCT CASE</span><h1>Zel<em>Corp</em></h1>
         <p className="store-readme-hero-copy">{pt ? "Uma plataforma para organizar a agenda, os materiais e as contas da clínica e acompanhar os resultados de cada unidade." : "A platform for managing appointments, supplies and receivables and reviewing results across clinic locations."}</p>
         <div className="store-readme-actions"><a href={repository} target="_blank" rel="noreferrer"><FaGithub aria-hidden="true" />{pt ? "ver estudo de caso" : "view case study"}<ArrowUpRight aria-hidden="true" /></a></div></div>
-      <DiscountPuzzleMosaic image={image("estoque")} />
+      <DiscountPuzzleMosaic variant="zelcorp" />
     </header>
     <section className={reveal("zelcorp-intro", "store-readme-browser-showcase store-reveal-delayed")}>
       <div className="store-readme-browser-bar"><span><i /><i /><i /></span><b>ZelCorp</b><em>↗</em></div>
@@ -825,7 +837,9 @@ function StoreCodeWorkspace({ language, visual }: { language: Language; visual: 
     const syncActiveSection = () => {
       setShowProjectActions(scrollRoot.scrollTop > 260);
       if (scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 8) {
-        setActiveReadmeSection(sectionIds[sectionIds.length - 1]);
+        const lastId = sectionIds[sectionIds.length - 1];
+        setActiveReadmeSection(lastId);
+        setVisibleReadmeSections(current => current.includes(lastId) ? current : [...current, lastId]);
         return;
       }
       const activationLine = scrollRoot.getBoundingClientRect().top + 90;
@@ -2098,7 +2112,7 @@ export default function Home() {
           ) : (
             <section
               ref={studioDialogRef}
-              className={`project-studio-window ${isReadmeCase ? "is-store-theme" : ""} ${isDiscountCase ? "is-discount-theme" : ""}`}
+              className={`project-studio-window ${isReadmeCase ? "is-store-theme" : ""} ${isDiscountCase ? "is-discount-theme" : studioProject.visual === "zelcorp" ? "is-zelcorp-theme" : ""}`}
               role="dialog"
               aria-modal="true"
               aria-labelledby="project-studio-title"

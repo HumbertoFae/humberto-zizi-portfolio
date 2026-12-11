@@ -2610,11 +2610,11 @@ section {
 @media (max-width:700px) { .store-dashboard-image-card figcaption { grid-template-columns:minmax(0,1fr) auto; }.store-dashboard-image-card figcaption > span { display:none; }.store-dashboard-image-card figcaption > a { padding:8px;font-size:.43rem; } }
 
 /* menorDesconto reuses the case-study system with its own product identity. */
-.project-studio-window.is-store-theme:not(.is-discount-theme) { --orange:#e989a0;--orange-soft:#f2aabc;--violet:#c6a9dc;--mint:#84c8c1;--project-accent-rgb:233,137,160; }
-.project-studio-window.is-store-theme:not(.is-discount-theme) .studio-titlebar { background:linear-gradient(90deg,#261b22,var(--ink-soft)); }
-.project-studio-window.is-store-theme:not(.is-discount-theme) .store-code-status { color:#171015;background:linear-gradient(90deg,#c86672,#e989a0); }
-.project-studio-window.is-store-theme:not(.is-discount-theme) .store-readme-hero { background:radial-gradient(circle at 84% 18%,rgba(233,137,160,.16),transparent 30%),radial-gradient(circle at 64% 100%,rgba(198,169,220,.09),transparent 36%),var(--ink-soft); }
-.project-studio-window.is-store-theme:not(.is-discount-theme) .store-readme-footer { background:linear-gradient(90deg,rgba(233,137,160,.11),rgba(198,169,220,.06)); }
+.project-studio-window.is-store-theme:not(.is-discount-theme, .is-zelcorp-theme) { --orange:#e989a0;--orange-soft:#f2aabc;--violet:#c6a9dc;--mint:#84c8c1;--project-accent-rgb:233,137,160; }
+.project-studio-window.is-store-theme:not(.is-discount-theme, .is-zelcorp-theme) .studio-titlebar { background:linear-gradient(90deg,#261b22,var(--ink-soft)); }
+.project-studio-window.is-store-theme:not(.is-discount-theme, .is-zelcorp-theme) .store-code-status { color:#171015;background:linear-gradient(90deg,#c86672,#e989a0); }
+.project-studio-window.is-store-theme:not(.is-discount-theme, .is-zelcorp-theme) .store-readme-hero { background:radial-gradient(circle at 84% 18%,rgba(233,137,160,.16),transparent 30%),radial-gradient(circle at 64% 100%,rgba(198,169,220,.09),transparent 36%),var(--ink-soft); }
+.project-studio-window.is-store-theme:not(.is-discount-theme, .is-zelcorp-theme) .store-readme-footer { background:linear-gradient(90deg,rgba(233,137,160,.11),rgba(198,169,220,.06)); }
 .project-studio-window.is-discount-theme { --orange:#4387f5;--orange-soft:#75a6f8;--violet:#7c8cff;--mint:#43d49f;--project-accent-rgb:67,135,245; }
 .project-studio-window.is-discount-theme .studio-titlebar { background:linear-gradient(90deg,#111b30,var(--ink-soft)); }
 .project-studio-window.is-discount-theme .store-code-status { color:#fff;background:linear-gradient(90deg,#245ec4,#4387f5); }
@@ -2664,3 +2664,29 @@ section {
 .discount-comparison-card main b { color:var(--text); }.discount-comparison-card main em { color:var(--mint);font-style:normal;font-weight:700; }
 @media (max-width:700px) { .discount-readme-hero { grid-template-columns:1fr; }.discount-readme-hero .discount-readme-mosaic { --mosaic-cell:40px;position:relative;top:auto;right:auto;display:grid;width:320px;max-width:100%;height:200px;margin:18px auto 0;transform:none; }.discount-readme-mosaic .store-wireframe-trace { width:100%;height:100%; }.discount-comparison-card { min-width:0; }.discount-dashboard-body { grid-template-columns:72px minmax(0,1fr); }.discount-dashboard-body nav i { font-size:.36rem; }.discount-dashboard-body nav svg { display:none; }.discount-dashboard-chart { grid-template-columns:minmax(52px,1fr) repeat(7,6px);gap:4px; } }
 @media (prefers-reduced-motion:reduce) { .discount-dashboard-preview,.discount-comparison-card { opacity:1!important;transform:none!important;animation:none!important;transition:none!important; } }
+
+.project-studio-window.is-zelcorp-theme {
+  --orange: #ff5151;
+  --orange-soft: #ff8680;
+  --violet: #e55b51;
+  --mint: #ff756b;
+  --project-accent-rgb: 255,81,81;
+}
+.project-studio-window.is-zelcorp-theme .studio-titlebar,
+.project-studio-window.is-zelcorp-theme .store-readme-footer {
+  background: linear-gradient(90deg, #32191b, var(--ink-soft));
+}
+.project-studio-window.is-zelcorp-theme .store-code-status {
+  color: #fff;
+  background: linear-gradient(90deg, #841d24, #b82b30);
+}
+.project-studio-window.is-zelcorp-theme .store-readme-hero {
+  background: radial-gradient(circle at 84% 20%, rgba(216,44,44,.16), transparent 38%), var(--ink-soft);
+}
+.project-studio-window.is-zelcorp-theme .discount-readme-mosaic {
+  --wire-line: #cb5353;
+}
+.is-zelcorp-theme .store-readme-delivery.is-visible .store-dashboard-image-card {
+  opacity: 1;
+  transform: none;
+}
